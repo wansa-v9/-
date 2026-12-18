@@ -1,9 +1,10 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import 'avatar_image.dart';
 
 const ink = Color(0xFF101118);
 const panel = Color(0xFF1A1B24);
@@ -54,7 +55,8 @@ class _WansaAppState extends State<WansaApp> {
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
-                borderSide: BorderSide(color: Colors.white.withOpacity(.06)),
+                borderSide:
+                    BorderSide(color: Colors.white.withValues(alpha: .06)),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -103,6 +105,11 @@ class AppState extends ChangeNotifier {
   DateTime nextRewardAt = DateTime.now();
   int activeTab = 1;
   final List<ChatRoom> rooms = [];
+
+  void setActiveTab(int index) {
+    activeTab = index;
+    notifyListeners();
+  }
 
   static const roomSeed = <ChatRoom>[
     ChatRoom(name: 'ليالي بغداد', id: '10524', owner: 'سارة', listeners: 28),
@@ -309,7 +316,8 @@ class _AuthScreenState extends State<AuthScreen> {
       helpText: 'اختر تاريخ الميلاد',
     );
     if (selected != null) {
-      setState(() => dob = '${selected.year}/${selected.month}/${selected.day}');
+      setState(
+          () => dob = '${selected.year}/${selected.month}/${selected.day}');
     }
   }
 
@@ -352,7 +360,10 @@ class _AuthScreenState extends State<AuthScreen> {
                     child: InkWell(
                       onTap: pickAvatar,
                       borderRadius: BorderRadius.circular(50),
-                      child: UserAvatar(path: avatarPath, name: nameController.text, size: 78),
+                      child: UserAvatar(
+                          path: avatarPath,
+                          name: nameController.text,
+                          size: 78),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -374,9 +385,10 @@ class _AuthScreenState extends State<AuthScreen> {
                             labelText: 'الاسم',
                             prefixIcon: Icon(Icons.person_outline),
                           ),
-                          validator: (value) => value == null || value.trim().isEmpty
-                              ? 'أدخل اسمك'
-                              : null,
+                          validator: (value) =>
+                              value == null || value.trim().isEmpty
+                                  ? 'أدخل اسمك'
+                                  : null,
                         ),
                         const SizedBox(height: 12),
                       ],
@@ -389,12 +401,17 @@ class _AuthScreenState extends State<AuthScreen> {
                                   ? TextInputType.phone
                                   : TextInputType.emailAddress,
                               decoration: InputDecoration(
-                                labelText: phoneLogin ? 'رقم الهاتف' : 'البريد الإلكتروني',
+                                labelText: phoneLogin
+                                    ? 'رقم الهاتف'
+                                    : 'البريد الإلكتروني',
                                 prefixIcon: Icon(
-                                  phoneLogin ? Icons.phone_outlined : Icons.email_outlined,
+                                  phoneLogin
+                                      ? Icons.phone_outlined
+                                      : Icons.email_outlined,
                                 ),
                               ),
-                              validator: (value) => value == null || value.trim().isEmpty
+                              validator: (value) => value == null ||
+                                      value.trim().isEmpty
                                   ? 'أدخل ${phoneLogin ? 'رقم الهاتف' : 'البريد الإلكتروني'}'
                                   : null,
                             ),
@@ -403,8 +420,11 @@ class _AuthScreenState extends State<AuthScreen> {
                             const SizedBox(width: 8),
                             IconButton.filledTonal(
                               tooltip: 'التبديل بين البريد والهاتف',
-                              onPressed: () => setState(() => phoneLogin = !phoneLogin),
-                              icon: Icon(phoneLogin ? Icons.email_outlined : Icons.phone),
+                              onPressed: () =>
+                                  setState(() => phoneLogin = !phoneLogin),
+                              icon: Icon(phoneLogin
+                                  ? Icons.email_outlined
+                                  : Icons.phone),
                             ),
                           ],
                         ],
@@ -417,8 +437,8 @@ class _AuthScreenState extends State<AuthScreen> {
                           labelText: 'كلمة المرور',
                           prefixIcon: const Icon(Icons.lock_outline),
                           suffixIcon: IconButton(
-                            onPressed: () =>
-                                setState(() => obscurePassword = !obscurePassword),
+                            onPressed: () => setState(
+                                () => obscurePassword = !obscurePassword),
                             icon: Icon(obscurePassword
                                 ? Icons.visibility_outlined
                                 : Icons.visibility_off_outlined),
@@ -441,13 +461,20 @@ class _AuthScreenState extends State<AuthScreen> {
                         ),
                         const SizedBox(height: 12),
                         DropdownButtonFormField<String>(
-                          value: country,
+                          initialValue: country,
                           decoration: const InputDecoration(
                             labelText: 'البلد',
                             prefixIcon: Icon(Icons.public),
                           ),
-                          items: const ['العراق', 'السعودية', 'الأردن', 'الكويت', 'مصر']
-                              .map((item) => DropdownMenuItem(value: item, child: Text(item)))
+                          items: const [
+                            'العراق',
+                            'السعودية',
+                            'الأردن',
+                            'الكويت',
+                            'مصر'
+                          ]
+                              .map((item) => DropdownMenuItem(
+                                  value: item, child: Text(item)))
                               .toList(),
                           onChanged: (value) =>
                               setState(() => country = value ?? country),
@@ -475,13 +502,17 @@ class _AuthScreenState extends State<AuthScreen> {
                       const SizedBox(height: 14),
                       FilledButton(
                         onPressed: () async {
-                          if (!(formKey.currentState?.validate() ?? false)) return;
+                          if (!(formKey.currentState?.validate() ?? false)) {
+                            return;
+                          }
                           if (register && dob.isEmpty) {
                             showMessage(context, 'يرجى اختيار تاريخ الميلاد.');
                             return;
                           }
                           await widget.state.signIn(
-                            name: register ? nameController.text : contactController.text.split('@').first,
+                            name: register
+                                ? nameController.text
+                                : contactController.text.split('@').first,
                             contactValue: contactController.text,
                             dob: dob,
                             countryValue: country,
@@ -537,16 +568,19 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(child: pages[state.activeTab]),
       bottomNavigationBar: NavigationBar(
         selectedIndex: state.activeTab,
-        onDestinationSelected: (index) {
-          state.activeTab = index;
-          state.notifyListeners();
-        },
+        onDestinationSelected: state.setActiveTab,
         destinations: const [
-          NavigationDestination(icon: Icon(Icons.meeting_room_outlined), label: 'الغرف'),
-          NavigationDestination(icon: Icon(Icons.explore_outlined), label: 'الرئيسية'),
-          NavigationDestination(icon: Icon(Icons.storefront_outlined), label: 'المتجر'),
-          NavigationDestination(icon: Icon(Icons.account_balance_wallet_outlined), label: 'المحفظة'),
-          NavigationDestination(icon: Icon(Icons.person_outline), label: 'حسابي'),
+          NavigationDestination(
+              icon: Icon(Icons.meeting_room_outlined), label: 'الغرف'),
+          NavigationDestination(
+              icon: Icon(Icons.explore_outlined), label: 'الرئيسية'),
+          NavigationDestination(
+              icon: Icon(Icons.storefront_outlined), label: 'المتجر'),
+          NavigationDestination(
+              icon: Icon(Icons.account_balance_wallet_outlined),
+              label: 'المحفظة'),
+          NavigationDestination(
+              icon: Icon(Icons.person_outline), label: 'حسابي'),
         ],
       ),
     );
@@ -564,24 +598,31 @@ class DiscoverScreen extends StatelessWidget {
           Row(
             children: [
               const Expanded(
-                child: Text('أهلًا بك في ونسة', style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
+                child: Text('أهلًا بك في ونسة',
+                    style:
+                        TextStyle(fontSize: 25, fontWeight: FontWeight.bold)),
               ),
               CoinPill(coins: state.coins),
             ],
           ),
           const SizedBox(height: 6),
-          const Text('اكتشف غرفًا جديدة وابدأ حديثك', style: TextStyle(color: muted)),
+          const Text('اكتشف غرفًا جديدة وابدأ حديثك',
+              style: TextStyle(color: muted)),
           const SizedBox(height: 22),
           Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
               gradient: const LinearGradient(
-                colors: [Color(0xFF403322), Color(0xFF1C1B22), Color(0xFF28191E)],
+                colors: [
+                  Color(0xFF403322),
+                  Color(0xFF1C1B22),
+                  Color(0xFF28191E)
+                ],
                 begin: Alignment.topRight,
                 end: Alignment.bottomLeft,
               ),
-              border: Border.all(color: gold.withOpacity(.35)),
+              border: Border.all(color: gold.withValues(alpha: .35)),
             ),
             child: Row(
               children: [
@@ -589,9 +630,12 @@ class DiscoverScreen extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('مساحة تجمعنا', style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
+                      Text('مساحة تجمعنا',
+                          style: TextStyle(
+                              fontSize: 21, fontWeight: FontWeight.bold)),
                       SizedBox(height: 8),
-                      Text('دردشة كتابية وصوتية مع أصدقاء جدد.', style: TextStyle(color: Colors.white70)),
+                      Text('دردشة كتابية وصوتية مع أصدقاء جدد.',
+                          style: TextStyle(color: Colors.white70)),
                     ],
                   ),
                 ),
@@ -636,15 +680,15 @@ class DiscoverScreen extends StatelessWidget {
           ...state.rooms.take(2).map(
                 (room) => Padding(
                   padding: const EdgeInsets.only(bottom: 10),
-                  child: RoomTile(room: room, onTap: () => openRoom(context, room)),
+                  child: RoomTile(
+                      room: room, onTap: () => openRoom(context, room)),
                 ),
               ),
         ],
       );
 
   void _selectTab(AppState state, int index) {
-    state.activeTab = index;
-    state.notifyListeners();
+    state.setActiveTab(index);
   }
 }
 
@@ -660,7 +704,9 @@ class RoomsScreen extends StatelessWidget {
             child: Row(
               children: [
                 const Expanded(
-                  child: Text('الغرف الصوتية', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                  child: Text('الغرف الصوتية',
+                      style:
+                          TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
                 ),
                 IconButton.filledTonal(
                   tooltip: 'إنشاء غرفة',
@@ -672,14 +718,17 @@ class RoomsScreen extends StatelessWidget {
           ),
           Expanded(
             child: state.rooms.isEmpty
-                ? const Center(child: Text('لا توجد غرف بعد', style: TextStyle(color: muted)))
+                ? const Center(
+                    child:
+                        Text('لا توجد غرف بعد', style: TextStyle(color: muted)))
                 : ListView.separated(
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     itemCount: state.rooms.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 10),
                     itemBuilder: (context, index) {
                       final room = state.rooms[index];
-                      return RoomTile(room: room, onTap: () => openRoom(context, room));
+                      return RoomTile(
+                          room: room, onTap: () => openRoom(context, room));
                     },
                   ),
           ),
@@ -712,18 +761,25 @@ Future<void> showCreateRoom(BuildContext context, AppState state) async {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            const Text('إنشاء غرفة', style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
+            const Text('إنشاء غرفة',
+                style: TextStyle(fontSize: 21, fontWeight: FontWeight.bold)),
             const SizedBox(height: 16),
             OutlinedButton.icon(
               onPressed: () async {
-                final file = await picker.pickImage(source: ImageSource.gallery);
+                final file =
+                    await picker.pickImage(source: ImageSource.gallery);
                 if (file != null) setModalState(() => imagePath = file.path);
               },
-              icon: Icon(imagePath == null ? Icons.add_photo_alternate_outlined : Icons.check_circle_outline),
-              label: Text(imagePath == null ? 'اختر صورة للغرفة' : 'تم اختيار صورة'),
+              icon: Icon(imagePath == null
+                  ? Icons.add_photo_alternate_outlined
+                  : Icons.check_circle_outline),
+              label: Text(
+                  imagePath == null ? 'اختر صورة للغرفة' : 'تم اختيار صورة'),
             ),
             const SizedBox(height: 12),
-            TextField(controller: nameController, decoration: const InputDecoration(labelText: 'اسم الغرفة')),
+            TextField(
+                controller: nameController,
+                decoration: const InputDecoration(labelText: 'اسم الغرفة')),
             const SizedBox(height: 12),
             TextField(
               controller: priceController,
@@ -734,7 +790,10 @@ Future<void> showCreateRoom(BuildContext context, AppState state) async {
             FilledButton(
               onPressed: () async {
                 final price = int.tryParse(priceController.text);
-                if (imagePath == null || nameController.text.trim().isEmpty || price == null || price <= 0) {
+                if (imagePath == null ||
+                    nameController.text.trim().isEmpty ||
+                    price == null ||
+                    price <= 0) {
                   showMessage(context, 'الصورة والاسم والسعر حقول إلزامية.');
                   return;
                 }
@@ -743,7 +802,9 @@ Future<void> showCreateRoom(BuildContext context, AppState state) async {
                   return;
                 }
                 state.coins -= price;
-                final id = (10000 + DateTime.now().microsecondsSinceEpoch % 90000).toString();
+                final id =
+                    (10000 + DateTime.now().microsecondsSinceEpoch % 90000)
+                        .toString();
                 await state.createRoom(
                   ChatRoom(
                     name: nameController.text.trim(),
@@ -777,10 +838,13 @@ class RoomTile extends StatelessWidget {
         margin: EdgeInsets.zero,
         child: ListTile(
           onTap: onTap,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           leading: UserAvatar(path: room.imagePath, name: room.name, size: 52),
-          title: Text(room.name, style: const TextStyle(fontWeight: FontWeight.w700)),
-          subtitle: Text('ID ${room.id}  •  ${room.listeners} مستمعًا', style: const TextStyle(color: muted)),
+          title: Text(room.name,
+              style: const TextStyle(fontWeight: FontWeight.w700)),
+          subtitle: Text('ID ${room.id}  •  ${room.listeners} مستمعًا',
+              style: const TextStyle(color: muted)),
           trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: gold),
         ),
       );
@@ -823,13 +887,15 @@ class _RoomScreenState extends State<RoomScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(widget.room.name, style: const TextStyle(fontSize: 17)),
-              Text('ID ${widget.room.id}', style: const TextStyle(fontSize: 11, color: muted)),
+              Text('ID ${widget.room.id}',
+                  style: const TextStyle(fontSize: 11, color: muted)),
             ],
           ),
           actions: [
             IconButton(
               tooltip: 'معلومات الغرفة',
-              onPressed: () => showMessage(context, 'مالك الغرفة: ${widget.room.owner}'),
+              onPressed: () =>
+                  showMessage(context, 'مالك الغرفة: ${widget.room.owner}'),
               icon: const Icon(Icons.info_outline),
             ),
             IconButton(
@@ -847,17 +913,23 @@ class _RoomScreenState extends State<RoomScreen> {
               decoration: BoxDecoration(
                 color: panel,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: gold.withOpacity(.45)),
+                border: Border.all(color: gold.withValues(alpha: .45)),
               ),
               child: Row(
                 children: [
-                  UserAvatar(path: widget.room.imagePath, name: widget.room.name, size: 48),
+                  UserAvatar(
+                      path: widget.room.imagePath,
+                      name: widget.room.name,
+                      size: 48),
                   const SizedBox(width: 12),
-                  Expanded(child: Text(widget.room.name, style: const TextStyle(fontWeight: FontWeight.bold))),
+                  Expanded(
+                      child: Text(widget.room.name,
+                          style: const TextStyle(fontWeight: FontWeight.bold))),
                   IconButton(
                     tooltip: joined ? 'إلغاء الانضمام' : 'انضم إلى الغرفة',
                     onPressed: () => setState(() => joined = !joined),
-                    icon: Icon(joined ? Icons.favorite : Icons.favorite_border, color: joined ? coral : muted),
+                    icon: Icon(joined ? Icons.favorite : Icons.favorite_border,
+                        color: joined ? coral : muted),
                   ),
                 ],
               ),
@@ -878,8 +950,14 @@ class _RoomScreenState extends State<RoomScreen> {
                             children: [
                               CircleAvatar(
                                 radius: 27,
-                                backgroundColor: mics[index] == null ? const Color(0xFF343541) : const Color(0xFF3B725B),
-                                child: Icon(mics[index] == null ? Icons.mic_none : Icons.person, color: Colors.white),
+                                backgroundColor: mics[index] == null
+                                    ? const Color(0xFF343541)
+                                    : const Color(0xFF3B725B),
+                                child: Icon(
+                                    mics[index] == null
+                                        ? Icons.mic_none
+                                        : Icons.person,
+                                    color: Colors.white),
                               ),
                               Positioned(
                                 bottom: -3,
@@ -895,16 +973,21 @@ class _RoomScreenState extends State<RoomScreen> {
                                     }
                                   }),
                                   icon: Icon(
-                                    mutedMics.contains(index) ? Icons.mic_off : Icons.mic,
+                                    mutedMics.contains(index)
+                                        ? Icons.mic_off
+                                        : Icons.mic,
                                     size: 15,
-                                    color: mutedMics.contains(index) ? coral : gold,
+                                    color: mutedMics.contains(index)
+                                        ? coral
+                                        : gold,
                                   ),
                                 ),
                               ),
                             ],
                           ),
                           const SizedBox(height: 8),
-                          Text('${index + 1} ${mics[index] ?? 'المايك'}', style: const TextStyle(fontSize: 11)),
+                          Text('${index + 1} ${mics[index] ?? 'المايك'}',
+                              style: const TextStyle(fontSize: 11)),
                         ],
                       ),
                     ),
@@ -922,12 +1005,14 @@ class _RoomScreenState extends State<RoomScreen> {
                   icon: Icon(musicPlaying ? Icons.pause : Icons.music_note),
                 ),
                 const SizedBox(width: 18),
-                Text(musicPlaying ? 'الموسيقى تعمل (محاكاة)' : 'الموسيقى متوقفة',
+                Text(
+                    musicPlaying ? 'الموسيقى تعمل (محاكاة)' : 'الموسيقى متوقفة',
                     style: const TextStyle(color: muted, fontSize: 12)),
                 const SizedBox(width: 18),
                 IconButton.filledTonal(
                   tooltip: 'المتصدرون',
-                  onPressed: () => showMessage(context, 'قائمة المتصدرين ستظهر بعد ربط بيانات الهدايا.'),
+                  onPressed: () => showMessage(
+                      context, 'قائمة المتصدرين ستظهر بعد ربط بيانات الهدايا.'),
                   icon: const Icon(Icons.leaderboard_outlined),
                 ),
               ],
@@ -942,8 +1027,10 @@ class _RoomScreenState extends State<RoomScreen> {
                   alignment: Alignment.centerRight,
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 9),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                    decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(16)),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                        color: panel, borderRadius: BorderRadius.circular(16)),
                     child: Text(messages[messages.length - index - 1]),
                   ),
                 ),
@@ -952,7 +1039,8 @@ class _RoomScreenState extends State<RoomScreen> {
             if (chatLocked)
               const Padding(
                 padding: EdgeInsets.all(14),
-                child: Text('الدردشة متوقفة من قبل إدارة الغرفة', style: TextStyle(color: muted)),
+                child: Text('الدردشة متوقفة من قبل إدارة الغرفة',
+                    style: TextStyle(color: muted)),
               )
             else
               Padding(
@@ -961,7 +1049,8 @@ class _RoomScreenState extends State<RoomScreen> {
                   children: [
                     IconButton(
                       tooltip: 'الهدايا',
-                      onPressed: () => showMessage(context, 'الهدايا ستُفعّل بعد ربط المتجر والخادم.'),
+                      onPressed: () => showMessage(
+                          context, 'الهدايا ستُفعّل بعد ربط المتجر والخادم.'),
                       icon: const Icon(Icons.card_giftcard, color: gold),
                     ),
                     Expanded(
@@ -970,7 +1059,8 @@ class _RoomScreenState extends State<RoomScreen> {
                         onSubmitted: (_) => sendMessage(),
                         decoration: InputDecoration(
                           hintText: 'اكتب رسالة...',
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+                          contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 15, vertical: 12),
                           suffixIcon: IconButton(
                             onPressed: sendMessage,
                             icon: const Icon(Icons.send_rounded, color: gold),
@@ -1002,9 +1092,12 @@ class _RoomScreenState extends State<RoomScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const ListTile(title: Text('إعدادات الغرفة', style: TextStyle(fontWeight: FontWeight.bold))),
+            const ListTile(
+                title: Text('إعدادات الغرفة',
+                    style: TextStyle(fontWeight: FontWeight.bold))),
             ListTile(
-              leading: Icon(chatLocked ? Icons.chat : Icons.chat_bubble_outline),
+              leading:
+                  Icon(chatLocked ? Icons.chat : Icons.chat_bubble_outline),
               title: Text(chatLocked ? 'تشغيل الدردشة' : 'إيقاف الدردشة'),
               onTap: () {
                 setState(() => chatLocked = !chatLocked);
@@ -1044,12 +1137,16 @@ class StoreScreen extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Expanded(child: Text('المتجر', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold))),
+              const Expanded(
+                  child: Text('المتجر',
+                      style: TextStyle(
+                          fontSize: 24, fontWeight: FontWeight.bold))),
               CoinPill(coins: state.coins),
             ],
           ),
           const SizedBox(height: 8),
-          const Text('طوّر مكافأتك اليومية أو تصفح عناصر ونسة.', style: TextStyle(color: muted)),
+          const Text('طوّر مكافأتك اليومية أو تصفح عناصر ونسة.',
+              style: TextStyle(color: muted)),
           const SizedBox(height: 22),
           const SectionHeading(title: 'ترقية العداد اليومي'),
           const SizedBox(height: 12),
@@ -1080,7 +1177,8 @@ class StoreScreen extends StatelessWidget {
 }
 
 class _UpgradeTile extends StatelessWidget {
-  const _UpgradeTile({required this.amount, required this.cost, required this.state});
+  const _UpgradeTile(
+      {required this.amount, required this.cost, required this.state});
   final int amount;
   final int cost;
   final AppState state;
@@ -1097,7 +1195,8 @@ class _UpgradeTile extends StatelessWidget {
             onPressed: () async {
               final success = await state.buyUpgrade(amount, cost);
               if (context.mounted) {
-                showMessage(context, success ? 'تم تحديث المكافأة اليومية.' : 'رصيدك غير كافٍ.');
+                showMessage(context,
+                    success ? 'تم تحديث المكافأة اليومية.' : 'رصيدك غير كافٍ.');
               }
             },
             child: const Text('شراء'),
@@ -1122,7 +1221,8 @@ class _WalletScreenState extends State<WalletScreen> {
   void initState() {
     super.initState();
     updateRemaining();
-    timer = Timer.periodic(const Duration(seconds: 1), (_) => updateRemaining());
+    timer =
+        Timer.periodic(const Duration(seconds: 1), (_) => updateRemaining());
   }
 
   void updateRemaining() {
@@ -1148,9 +1248,11 @@ class _WalletScreenState extends State<WalletScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(22, 24, 22, 30),
       children: [
-        const Text('المحفظة', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+        const Text('المحفظة',
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
         const SizedBox(height: 5),
-        const Text('اجمع مكافأتك اليومية في كل 24 ساعة', style: TextStyle(color: muted)),
+        const Text('اجمع مكافأتك اليومية في كل 24 ساعة',
+            style: TextStyle(color: muted)),
         const SizedBox(height: 28),
         Center(
           child: Container(
@@ -1160,7 +1262,9 @@ class _WalletScreenState extends State<WalletScreen> {
               shape: BoxShape.circle,
               color: const Color(0xFF0D302A),
               border: Border.all(color: gold, width: 1),
-              boxShadow: [BoxShadow(color: gold.withOpacity(.14), blurRadius: 24)],
+              boxShadow: [
+                BoxShadow(color: gold.withValues(alpha: .14), blurRadius: 24)
+              ],
             ),
             child: Stack(
               alignment: Alignment.center,
@@ -1171,7 +1275,8 @@ class _WalletScreenState extends State<WalletScreen> {
                   height: 192,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    border: Border.all(color: gold.withOpacity(.65), width: 1),
+                    border: Border.all(
+                        color: gold.withValues(alpha: .65), width: 1),
                   ),
                 ),
                 Positioned(
@@ -1182,7 +1287,11 @@ class _WalletScreenState extends State<WalletScreen> {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: const Color(0xFF9BC7A5),
-                      boxShadow: [BoxShadow(color: Colors.greenAccent.withOpacity(.5), blurRadius: 12)],
+                      boxShadow: [
+                        BoxShadow(
+                            color: Colors.greenAccent.withValues(alpha: .5),
+                            blurRadius: 12)
+                      ],
                     ),
                   ),
                 ),
@@ -1192,8 +1301,10 @@ class _WalletScreenState extends State<WalletScreen> {
                     const Icon(Icons.auto_awesome, color: gold, size: 20),
                     const SizedBox(height: 7),
                     Text(ready ? 'جاهز للاستلام' : '$hours:$minutes:$seconds',
-                        style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-                    Text('+${widget.state.dailyReward} عملة', style: const TextStyle(color: gold)),
+                        style: const TextStyle(
+                            fontSize: 24, fontWeight: FontWeight.bold)),
+                    Text('+${widget.state.dailyReward} عملة',
+                        style: const TextStyle(color: gold)),
                   ],
                 ),
               ],
@@ -1208,7 +1319,10 @@ class _WalletScreenState extends State<WalletScreen> {
               ? () async {
                   await widget.state.collectReward();
                   updateRemaining();
-                  if (context.mounted) showMessage(context, 'تم استلام ${widget.state.dailyReward} عملة.');
+                  if (context.mounted) {
+                    showMessage(
+                        context, 'تم استلام ${widget.state.dailyReward} عملة.');
+                  }
                 }
               : null,
           style: FilledButton.styleFrom(
@@ -1244,7 +1358,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        const Text('حسابي', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+        const Text('حسابي',
+            style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
         const SizedBox(height: 20),
         Card(
           color: panel,
@@ -1252,9 +1367,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
             padding: const EdgeInsets.all(18),
             child: Column(
               children: [
-                UserAvatar(path: state.avatarPath, name: state.displayName, size: 84),
+                UserAvatar(
+                    path: state.avatarPath, name: state.displayName, size: 84),
                 const SizedBox(height: 12),
-                Text(state.displayName, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                Text(state.displayName,
+                    style: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 4),
                 Text(state.contact, style: const TextStyle(color: muted)),
                 const Divider(height: 26),
@@ -1285,20 +1403,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: coral.withOpacity(.5)),
-            color: coral.withOpacity(.06),
+            border: Border.all(color: coral.withValues(alpha: .5)),
+            color: coral.withValues(alpha: .06),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('منطقة الخطر', style: TextStyle(color: coral, fontWeight: FontWeight.bold)),
+              const Text('منطقة الخطر',
+                  style: TextStyle(color: coral, fontWeight: FontWeight.bold)),
               const SizedBox(height: 5),
-              const Text('حذف الحساب نهائي ولا يمكن التراجع عنه.', style: TextStyle(color: muted, fontSize: 12)),
+              const Text('حذف الحساب نهائي ولا يمكن التراجع عنه.',
+                  style: TextStyle(color: muted, fontSize: 12)),
               const SizedBox(height: 10),
               TextButton.icon(
                 onPressed: () => confirmDelete(context, state),
                 icon: const Icon(Icons.delete_forever_outlined, color: coral),
-                label: const Text('حذف الحساب نهائيًا', style: TextStyle(color: coral)),
+                label: const Text('حذف الحساب نهائيًا',
+                    style: TextStyle(color: coral)),
               ),
             ],
           ),
@@ -1326,27 +1447,34 @@ Future<void> showEditProfile(BuildContext context, AppState state) async {
     backgroundColor: panel,
     builder: (sheetContext) => StatefulBuilder(
       builder: (context, setModalState) => Padding(
-        padding: EdgeInsets.fromLTRB(20, 24, 20, MediaQuery.of(context).viewInsets.bottom + 24),
+        padding: EdgeInsets.fromLTRB(
+            20, 24, 20, MediaQuery.of(context).viewInsets.bottom + 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             InkWell(
               onTap: () async {
-                final file = await ImagePicker().pickImage(source: ImageSource.gallery);
+                final file =
+                    await ImagePicker().pickImage(source: ImageSource.gallery);
                 if (file != null) setModalState(() => avatarPath = file.path);
               },
               child: UserAvatar(path: avatarPath, name: name.text, size: 70),
             ),
             const SizedBox(height: 12),
-            TextField(controller: name, decoration: const InputDecoration(labelText: 'الاسم')),
+            TextField(
+                controller: name,
+                decoration: const InputDecoration(labelText: 'الاسم')),
             const SizedBox(height: 10),
-            TextField(controller: province, decoration: const InputDecoration(labelText: 'المحافظة')),
+            TextField(
+                controller: province,
+                decoration: const InputDecoration(labelText: 'المحافظة')),
             const SizedBox(height: 10),
             DropdownButtonFormField<String>(
-              value: country,
+              initialValue: country,
               decoration: const InputDecoration(labelText: 'البلد'),
               items: const ['العراق', 'السعودية', 'الأردن', 'الكويت', 'مصر']
-                  .map((item) => DropdownMenuItem(value: item, child: Text(item)))
+                  .map((item) =>
+                      DropdownMenuItem(value: item, child: Text(item)))
                   .toList(),
               onChanged: (value) => country = value ?? country,
             ),
@@ -1355,12 +1483,14 @@ Future<void> showEditProfile(BuildContext context, AppState state) async {
               onPressed: () async {
                 final selected = await showDatePicker(
                   context: context,
-                  initialDate: DateTime.tryParse(dob.replaceAll('/', '-')) ?? DateTime(2000),
+                  initialDate: DateTime.tryParse(dob.replaceAll('/', '-')) ??
+                      DateTime(2000),
                   firstDate: DateTime(1920),
                   lastDate: DateTime.now(),
                 );
                 if (selected != null) {
-                  setModalState(() => dob = '${selected.year}/${selected.month}/${selected.day}');
+                  setModalState(() => dob =
+                      '${selected.year}/${selected.month}/${selected.day}');
                 }
               },
               child: Text(dob.isEmpty ? 'تاريخ الميلاد' : dob),
@@ -1393,9 +1523,12 @@ Future<void> confirmDelete(BuildContext context, AppState state) async {
     context: context,
     builder: (context) => AlertDialog(
       title: const Text('حذف الحساب نهائيًا؟'),
-      content: const Text('هل أنت متأكد أنك تريد حذف حسابك نهائيًا؟ سيتم حذف البيانات المحفوظة على هذا الجهاز.'),
+      content: const Text(
+          'هل أنت متأكد أنك تريد حذف حسابك نهائيًا؟ سيتم حذف البيانات المحفوظة على هذا الجهاز.'),
       actions: [
-        TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('إلغاء')),
+        TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('إلغاء')),
         FilledButton(
           onPressed: () => Navigator.pop(context, true),
           style: FilledButton.styleFrom(backgroundColor: coral),
@@ -1432,14 +1565,22 @@ class SectionHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
         children: [
-          Expanded(child: Text(title, style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold))),
-          if (action != null) Text(action!, style: const TextStyle(color: gold, fontSize: 12)),
+          Expanded(
+              child: Text(title,
+                  style: const TextStyle(
+                      fontSize: 17, fontWeight: FontWeight.bold))),
+          if (action != null)
+            Text(action!, style: const TextStyle(color: gold, fontSize: 12)),
         ],
       );
 }
 
 class _FeatureCard extends StatelessWidget {
-  const _FeatureCard({required this.icon, required this.title, required this.color, required this.onTap});
+  const _FeatureCard(
+      {required this.icon,
+      required this.title,
+      required this.color,
+      required this.onTap});
   final IconData icon;
   final String title;
   final Color color;
@@ -1455,7 +1596,10 @@ class _FeatureCard extends StatelessWidget {
               Container(
                 width: 57,
                 height: 57,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: color.withOpacity(.2), border: Border.all(color: color)),
+                decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: color.withValues(alpha: .2),
+                    border: Border.all(color: color)),
                 child: Icon(icon, color: color),
               ),
               const SizedBox(height: 7),
@@ -1475,7 +1619,8 @@ class _StoreCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         width: (MediaQuery.sizeOf(context).width - 50) / 2,
         padding: const EdgeInsets.all(15),
-        decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(17)),
+        decoration: BoxDecoration(
+            color: panel, borderRadius: BorderRadius.circular(17)),
         child: Row(
           children: [
             Icon(icon, color: gold),
@@ -1493,41 +1638,48 @@ class CoinPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: EdgeInsets.symmetric(horizontal: large ? 20 : 12, vertical: large ? 12 : 8),
+        padding: EdgeInsets.symmetric(
+            horizontal: large ? 20 : 12, vertical: large ? 12 : 8),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(30),
-          color: gold.withOpacity(.12),
-          border: Border.all(color: gold.withOpacity(.55)),
+          color: gold.withValues(alpha: .12),
+          border: Border.all(color: gold.withValues(alpha: .55)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.monetization_on, size: large ? 22 : 17, color: gold),
             const SizedBox(width: 6),
-            Text('$coins', style: TextStyle(fontWeight: FontWeight.bold, fontSize: large ? 19 : 13)),
+            Text('$coins',
+                style: TextStyle(
+                    fontWeight: FontWeight.bold, fontSize: large ? 19 : 13)),
           ],
         ),
       );
 }
 
 class UserAvatar extends StatelessWidget {
-  const UserAvatar({super.key, required this.path, required this.name, required this.size});
+  const UserAvatar(
+      {super.key, required this.path, required this.name, required this.size});
   final String? path;
   final String name;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final hasFile = path != null && File(path!).existsSync();
+    final image = path == null ? null : avatarImage(path!);
     return CircleAvatar(
       radius: size / 2,
-      backgroundColor: gold.withOpacity(.16),
-      backgroundImage: hasFile ? FileImage(File(path!)) : null,
-      child: hasFile
+      backgroundColor: gold.withValues(alpha: .16),
+      backgroundImage: image,
+      child: image != null
           ? null
           : Text(
-              name.isEmpty ? 'و' : name.characters.first,
-              style: TextStyle(color: gold, fontSize: size * .4, fontWeight: FontWeight.bold),
+              name.isEmpty ? 'و' : String.fromCharCode(name.runes.first),
+              style: TextStyle(
+                  color: gold,
+                  fontSize: size * .4,
+                  fontWeight: FontWeight.bold),
             ),
     );
   }
@@ -1543,9 +1695,12 @@ class BrandMark extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          gradient: const LinearGradient(colors: [Color(0xFF64502F), Color(0xFF281D1F)]),
+          gradient: const LinearGradient(
+              colors: [Color(0xFF64502F), Color(0xFF281D1F)]),
           border: Border.all(color: gold, width: 1),
-          boxShadow: [BoxShadow(color: gold.withOpacity(.15), blurRadius: 20)],
+          boxShadow: [
+            BoxShadow(color: gold.withValues(alpha: .15), blurRadius: 20)
+          ],
         ),
         child: Icon(Icons.graphic_eq_rounded, size: size * .48, color: gold),
       );
